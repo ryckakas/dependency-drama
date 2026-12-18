@@ -68,7 +68,7 @@ jobs:
         run: actionlint
 
   dependencies:
-    # deny.toml holds the policy: advisories, licenses, duplicate crates and allowed sources.
+    # deny.toml holds the policy: licenses, duplicate crates and allowed sources.
     name: Dependencies
     runs-on: ubuntu-latest
     steps:
@@ -86,10 +86,32 @@ jobs:
           tool: cargo-deny,cargo-shear
 
       - name: cargo deny
-        run: cargo deny check
+        run: cargo deny check bans licenses sources
 
       - name: Unused dependencies
         run: cargo shear
+
+  advisories:
+    # Not a required check: a new advisory or yank lands on whatever PR runs next, without that PR
+    # having changed anything. It stays red here until Dependabot or a `cargo update` clears it.
+    name: Advisories
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install stable Rust
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-deny
+
+      - name: cargo deny
+        run: cargo deny check advisories
 
   workflows:
     # Audited like code: pinned actions, least-privilege tokens, no template injection.

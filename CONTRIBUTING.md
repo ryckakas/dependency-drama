@@ -69,7 +69,8 @@ cargo test
 ```
 
 CI also runs `cargo deny check`, `cargo shear`, `typos`, `taplo fmt --check`, `actionlint` and
-`zizmor`.
+`zizmor`. The `Advisories` job (`cargo deny check advisories`) is the one check that is not
+required to merge, since a new RustSec advisory can turn it red without any change in the PR.
 
 A scene must never state something false. A new detector comes with tests at its boundaries, and
 when the tool cannot be sure of a fact, the scene is left out.
